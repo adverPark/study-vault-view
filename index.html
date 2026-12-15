@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Study Vault</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-2: #f1f3f7;
+      --border: #e2e6ef;
+      --text: #1b2230;
+      --text-muted: #5a6578;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --code-bg: #f3f4f6;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --doc-font-size: 16px;
+      --sidebar-w: 290px;
+      --topbar-h: 56px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f131a;
+      --surface: #171d27;
+      --surface-2: #1f2735;
+      --border: #2c3648;
+      --text: #e6ebf5;
+      --text-muted: #9aa7bd;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --danger: #f87171;
+      --code-bg: #202836;
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Unlock Screen */
+    .unlock-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .unlock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .unlock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .unlock-card h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .unlock-desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .pass-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pass-input {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+    .pass-input:focus {
+      border-color: var(--accent);
+    }
+    .pass-eye {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 14px;
+    }
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .unlock-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .unlock-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .unlock-error {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--danger);
+      min-height: 20px;
+    }
+
+    /* Reader App */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      z-index: 40;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+    .menu-toggle { display: none; }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      margin-right: 4px;
+      cursor: pointer;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 7px 30px 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .layout {
+      display: flex;
+      padding-top: var(--topbar-h);
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px 12px 32px;
+      z-index: 35;
+      transition: transform 0.2s ease;
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: var(--topbar-h) 0 0 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 30;
+    }
+    .nav-group { margin-bottom: 18px; }
+    .nav-group-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 4px 10px 6px;
+      letter-spacing: 0.03em;
+    }
+    .nav-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      cursor: pointer;
+      margin-bottom: 2px;
+      word-break: keep-all;
+    }
+    .nav-item:hover { background: var(--surface-2); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px 64px;
+    }
+    .content-container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px 44px;
+      font-size: var(--doc-font-size);
+    }
+
+    /* Search Results Panel */
+    .search-panel {
+      max-width: 860px;
+      margin: 0 auto 20px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+    .search-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .search-hit {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--bg);
+    }
+    .search-hit:hover { border-color: var(--accent); }
+    .search-hit-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+    .search-hit-snippet {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .search-hit mark {
+      background: rgba(250, 204, 21, 0.35);
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* Document TOC */
+    .doc-toc {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    .doc-toc-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .doc-toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .doc-toc li { margin: 4px 0; }
+    .doc-toc li.toc-h3 { padding-left: 16px; font-size: 13px; }
+    .doc-toc a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .doc-toc a:hover { color: var(--accent); text-decoration: underline; }
+
+    /* Markdown Content Typography */
+    .doc-body {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.75;
+      letter-spacing: -0.01em;
+    }
+    .doc-body h1 {
+      margin: 0 0 14px;
+      font-size: 1.65em;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .doc-body h2 {
+      margin: 2.1em 0 0.75em;
+      font-size: 1.3em;
+      line-height: 1.35;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .doc-body h3 {
+      margin: 1.55em 0 0.55em;
+      font-size: 1.1em;
+    }
+    .doc-body h4 {
+      margin: 1.35em 0 0.45em;
+      font-size: 1.02em;
+    }
+    .doc-body p { margin: 0.75em 0; }
+    .doc-body ul, .doc-body ol { padding-left: 1.35em; margin: 0.65em 0 0.95em; }
+    .doc-body li { margin: 0.48em 0; line-height: 1.72; }
+    .doc-body li > ul, .doc-body li > ol { margin: 0.35em 0 0.45em; }
+    .doc-body li.task-item {
+      list-style: none;
+      margin-left: -1.1em;
+    }
+    .doc-body li.task-item input {
+      margin-right: 6px;
+      accent-color: var(--accent);
+    }
+    .doc-body a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .doc-body a:hover { text-decoration: underline; }
+    .doc-body blockquote {
+      margin: 1.15em 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 10px 10px 0;
+    }
+    .doc-body blockquote > :first-child { margin-top: 0; }
+    .doc-body blockquote > :last-child { margin-bottom: 0; }
+    .doc-body blockquote p { margin: 0.45em 0; }
+    .doc-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .doc-body pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .doc-body pre code {
+      background: none;
+      padding: 0;
+      font-size: 0.85em;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1em 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .doc-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+      min-width: 520px;
+    }
+    .doc-body th, .doc-body td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-body th:last-child, .doc-body td:last-child { border-right: none; }
+    .doc-body tr:last-child td { border-bottom: none; }
+    .doc-body th {
+      background: var(--surface-2);
+      font-weight: 700;
+    }
+    .formula-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: center;
+      font-weight: 700;
+      margin: 1em 0;
+    }
+    .doc-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.6em 0;
+    }
+    .doc-body img.enc-img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: 480px;
+      min-height: 120px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 18px auto 6px;
+      cursor: zoom-in;
+      object-fit: contain;
+    }
+    .img-caption {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* Heading Video Timestamp Pill */
+    .heading-time {
+      display: inline-block;
+      max-width: 100%;
+      font-size: 0.68em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-left: 8px;
+      vertical-align: middle;
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+
+    /* Main Home Dashboard */
+    .home-view {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .home-hero {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .home-hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.5em;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    .home-hero p {
+      margin: 0 0 14px;
+      font-size: 0.94em;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .home-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .home-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+    }
+    .home-section-title {
+      font-size: 1.12em;
+      font-weight: 700;
+      margin: 24px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .lecture-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 18px 15px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .lecture-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .lecture-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lecture-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .lecture-badge.track-jaryeok {
+      background: #0d9488;
+      color: #ffffff;
+    }
+    .lecture-badge.track-guerrilla {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+    .lecture-badge.track-beginner {
+      background: #ea580c;
+      color: #ffffff;
+    }
+    .lecture-badge.track-coaching {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .lecture-badge.kb {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+    .lecture-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .lecture-card-title {
+      font-size: 1.06em;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .lecture-topics {
+      margin: 0 0 14px;
+      padding-left: 1.15em;
+      font-size: 0.88em;
+      color: var(--text-muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+    .lecture-topics li { margin: 3px 0; }
+    .lecture-card-cta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .kb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
+    }
+    .kb-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .kb-card:hover { border-color: var(--accent); }
+    .kb-card-title {
+      font-size: 0.96em;
+      font-weight: 700;
+      margin: 8px 0 4px;
+      line-height: 1.4;
+    }
+    .kb-card-topics {
+      font-size: 0.82em;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Bottom Prev / Home / Next Footer */
+    .doc-nav-footer {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .doc-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .doc-nav-btn:hover { border-color: var(--accent); }
+    .doc-nav-btn.home-center {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .doc-nav-btn.next-right {
+      align-items: flex-end;
+      text-align: right;
+    }
+    .doc-nav-btn.placeholder {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .doc-nav-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .doc-nav-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Slide Gallery */
+    .gallery-section-title {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.7em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .gallery-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .gallery-card img.enc-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 110px;
+      object-fit: cover;
+      display: block;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+    }
+    .gallery-card-meta {
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.92);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      color: #f1f5f9;
+      font-size: 13.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 10px;
+    }
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lb-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lb-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      transition: transform 0.15s ease;
+      transform-origin: center center;
+    }
+
+    @media (max-width: 900px) {
+      :root { --topbar-h: 48px; }
+      .menu-toggle { display: inline-flex; }
+      .brand-title { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main {
+        margin-left: 0;
+        padding: 14px 10px 48px;
+      }
+      .content-container {
+        padding: 18px 14px 30px;
+        border-radius: 10px;
+      }
+      .icon-btn.hide-xs { display: none; }
+      .home-grid {
+        grid-template-columns: 1fr;
+      }
+      .doc-nav-footer {
+        grid-template-columns: 1fr;
+      }
+      .doc-nav-btn,
+      .doc-nav-btn.next-right {
+        align-items: flex-start;
+        text-align: left;
+      }
+      .doc-nav-btn.placeholder { display: none; }
+    }
+    @media (max-width: 600px) {
+      .heading-time {
+        margin-left: 0;
+        margin-top: 4px;
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Unlock View -->
+  <div id="unlockView" class="unlock-wrap">
+    <div class="unlock-card">
+      <div class="unlock-badge">AES-256-GCM Encrypted</div>
+      <h1>Study Vault</h1>
+      <p class="unlock-desc">공유받은 비밀번호를 입력하면 강의 노트와 슬라이드가 브라우저 안에서 복호화됩니다.</p>
+      <form id="unlockForm">
+        <div class="pass-row">
+          <input id="passInput" class="pass-input" type="password" autocomplete="current-password" placeholder="비밀번호 입력" required>
+          <button id="eyeBtn" class="pass-eye" type="button" aria-label="비밀번호 보기">보기</button>
+        </div>
+        <label class="remember-label">
+          <input id="rememberCheck" type="checkbox" checked>
+          <span>이 기기에서 자동 열기 기억</span>
+        </label>
+        <button id="unlockBtn" class="unlock-btn" type="submit">열기</button>
+      </form>
+      <div id="unlockError" class="unlock-error"></div>
+    </div>
+  </div>
+
+  <!-- Reader View -->
+  <div id="readerView" class="hidden">
+    <header class="topbar">
+      <button id="menuToggleBtn" class="icon-btn menu-toggle" type="button">☰ 목록</button>
+      <button id="homeTopBtn" class="icon-btn" type="button" title="메인 홈">🏠 홈</button>
+      <span id="brandTitleBtn" class="brand-title">Study Vault</span>
+      <div class="search-box">
+        <input id="searchInput" class="search-input" type="search" placeholder="강의 노트·용어·플레이북 통합 검색...">
+        <button id="searchClearBtn" class="search-clear hidden" type="button">×</button>
+      </div>
+      <div class="topbar-actions">
+        <button id="fontDownBtn" class="icon-btn hide-xs" type="button" title="글자 작게">가-</button>
+        <button id="fontUpBtn" class="icon-btn" type="button" title="글자 크게">가+</button>
+        <button id="themeBtn" class="icon-btn" type="button">다크</button>
+        <button id="lockBtn" class="icon-btn" type="button">잠그기</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div id="searchPanel" class="search-panel hidden"></div>
+        <article id="docContainer" class="content-container"></article>
+      </main>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-bar">
+      <span id="lightboxCaption"></span>
+      <div class="lightbox-controls">
+        <button id="lbPrevBtn" class="lb-btn" type="button">◀</button>
+        <button id="lbNextBtn" class="lb-btn" type="button">▶</button>
+        <button id="lbZoomBtn" class="lb-btn" type="button">확대 1.8x</button>
+        <button id="lbCloseBtn" class="lb-btn" type="button">닫기 ✕</button>
+      </div>
+    </div>
+    <div id="lightboxStage" class="lightbox-stage">
+      <img id="lightboxImg" alt="">
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'study_vault_auth_v1';
+      const THEME_KEY = 'study_vault_theme_v1';
+      const FONT_KEY = 'study_vault_font_v1';
+
+      const unlockView = document.getElementById('unlockView');
+      const readerView = document.getElementById('readerView');
+      const unlockForm = document.getElementById('unlockForm');
+      const passInput = document.getElementById('passInput');
+      const eyeBtn = document.getElementById('eyeBtn');
+      const rememberCheck = document.getElementById('rememberCheck');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const unlockError = document.getElementById('unlockError');
+
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const homeTopBtn = document.getElementById('homeTopBtn');
+      const brandTitleBtn = document.getElementById('brandTitleBtn');
+      const docContainer = document.getElementById('docContainer');
+      const searchInput = document.getElementById('searchInput');
+      const searchClearBtn = document.getElementById('searchClearBtn');
+      const searchPanel = document.getElementById('searchPanel');
+      const fontDownBtn = document.getElementById('fontDownBtn');
+      const fontUpBtn = document.getElementById('fontUpBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const lockBtn = document.getElementById('lockBtn');
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lbPrevBtn = document.getElementById('lbPrevBtn');
+      const lbNextBtn = document.getElementById('lbNextBtn');
+      const lbZoomBtn = document.getElementById('lbZoomBtn');
+      const lbCloseBtn = document.getElementById('lbCloseBtn');
+
+      let metaInfo = null;
+      let aesKey = null;
+      let vaultData = null;
+      let activeItemId = null;
+      let fontSizePx = Number(localStorage.getItem(FONT_KEY) || 16);
+      const imgUrlCache = new Map();
+      const imgPending = new Map();
+      let imgObserver = null;
+      let lightboxList = [];
+      let lightboxIndex = 0;
+      let lightboxZoomed = false;
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function bytesToB64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem(THEME_KEY, theme);
+        themeBtn.textContent = theme === 'dark' ? '라이트' : '다크';
+      }
+
+      function applyFontSize(px) {
+        fontSizePx = Math.min(22, Math.max(13, px));
+        document.documentElement.style.setProperty('--doc-font-size', fontSizePx + 'px');
+        localStorage.setItem(FONT_KEY, String(fontSizePx));
+      }
+
+      applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+      applyFontSize(fontSizePx);
+
+      eyeBtn.addEventListener('click', () => {
+        const show = passInput.type === 'password';
+        passInput.type = show ? 'text' : 'password';
+        eyeBtn.textContent = show ? '숨김' : '보기';
+      });
+
+      themeBtn.addEventListener('click', () => {
+        const curr = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(curr === 'dark' ? 'light' : 'dark');
+      });
+
+      fontDownBtn.addEventListener('click', () => applyFontSize(fontSizePx - 1));
+      fontUpBtn.addEventListener('click', () => applyFontSize(fontSizePx + 1));
+
+      function toggleSidebar(open) {
+        sidebar.classList.toggle('open', open);
+        sidebarBackdrop.classList.toggle('open', open);
+      }
+      menuToggleBtn.addEventListener('click', () => toggleSidebar(!sidebar.classList.contains('open')));
+      sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+      homeTopBtn.addEventListener('click', () => {
+        selectItem('home');
+        toggleSidebar(false);
+      });
+      brandTitleBtn.addEventListener('click', () => {
+        selectItem('home');
+        toggleSidebar(false);
+      });
+
+      async function deriveAesKeyFromPasscode(passcode, saltB64, iterations) {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey('raw', enc.encode(passcode), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBytes(saltB64), iterations, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          true,
+          ['decrypt']
+        );
+      }
+
+      async function decryptBuffer(buf, key) {
+        const iv = buf.slice(0, 12);
+        const ct = buf.slice(12);
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(iv) }, key, ct);
+      }
+
+      async function loadMetaAndVault(key, saveToStorage) {
+        const vResp = await fetch('vault.enc?v=' + encodeURIComponent(metaInfo.build_id), { cache: 'no-store' });
+        if (!vResp.ok) throw new Error('암호화 데이터를 불러오지 못했습니다.');
+        const encBuf = await vResp.arrayBuffer();
+        const plainBuf = await decryptBuffer(encBuf, key);
+        const text = new TextDecoder().decode(plainBuf);
+        vaultData = JSON.parse(text);
+        aesKey = key;
+
+        if (saveToStorage) {
+          const rawBytes = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            salt: metaInfo.salt,
+            rawKeyB64: bytesToB64(rawBytes),
+          }));
+        }
+
+        enterReader();
+      }
+
+      async function initMeta() {
+        if (!window.crypto || !window.crypto.subtle) {
+          unlockError.textContent = '이 페이지는 HTTPS 보안 연결에서만 복호화가 동작합니다.';
+          unlockBtn.disabled = true;
+          return;
+        }
+        try {
+          const resp = await fetch('meta.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!resp.ok) throw new Error('meta.json missing');
+          metaInfo = await resp.json();
+
+          const savedRaw = localStorage.getItem(STORAGE_KEY);
+          if (savedRaw) {
+            try {
+              const saved = JSON.parse(savedRaw);
+              if (saved.salt === metaInfo.salt && saved.rawKeyB64) {
+                const imported = await crypto.subtle.importKey(
+                  'raw',
+                  b64ToBytes(saved.rawKeyB64),
+                  { name: 'AES-GCM' },
+                  true,
+                  ['decrypt']
+                );
+                await loadMetaAndVault(imported, false);
+                return;
+              }
+            } catch (_) {
+              localStorage.removeItem(STORAGE_KEY);
+            }
+          }
+        } catch (err) {
+          unlockError.textContent = '메타데이터를 불러오는 중 오류가 발생했습니다.';
+        }
+      }
+
+      unlockForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        unlockError.textContent = '';
+        const passcode = passInput.value.trim();
+        if (!passcode) return;
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = '복호화 중...';
+        try {
+          if (!metaInfo) {
+            const resp = await fetch('meta.json?t=' + Date.now(), { cache: 'no-store' });
+            metaInfo = await resp.json();
+          }
+          const key = await deriveAesKeyFromPasscode(passcode, metaInfo.salt, metaInfo.iterations);
+          await loadMetaAndVault(key, rememberCheck.checked);
+          passInput.value = '';
+        } catch (_) {
+          unlockError.textContent = '비밀번호가 올바르지 않거나 데이터를 복호화할 수 없습니다.';
+        } finally {
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = '열기';
+        }
+      });
+
+      lockBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        for (const url of imgUrlCache.values()) URL.revokeObjectURL(url);
+        imgUrlCache.clear();
+        imgPending.clear();
+        aesKey = null;
+        vaultData = null;
+        activeItemId = null;
+        docContainer.innerHTML = '';
+        sidebar.innerHTML = '';
+        searchInput.value = '';
+        searchPanel.classList.add('hidden');
+        readerView.classList.add('hidden');
+        unlockView.classList.remove('hidden');
+      });
+
+      async function getDecryptedAssetUrl(assetPath) {
+        if (imgUrlCache.has(assetPath)) return imgUrlCache.get(assetPath);
+        if (imgPending.has(assetPath)) return imgPending.get(assetPath);
+
+        const promise = (async () => {
+          const resp = await fetch(assetPath + '?v=' + encodeURIComponent(vaultData.build_id));
+          if (!resp.ok) throw new Error('Asset fetch failed');
+          const encBuf = await resp.arrayBuffer();
+          const plainBuf = await decryptBuffer(encBuf, aesKey);
+          const blob = new Blob([plainBuf], { type: 'image/jpeg' });
+          const url = URL.createObjectURL(blob);
+          imgUrlCache.set(assetPath, url);
+          imgPending.delete(assetPath);
+          return url;
+        })();
+
+        imgPending.set(assetPath, promise);
+        return promise;
+      }
+
+      function setupImageObserver(rootEl) {
+        if (imgObserver) imgObserver.disconnect();
+        const imgs = Array.from(rootEl.querySelectorAll('img.enc-img[data-enc-asset]'));
+        if (!imgs.length) return;
+
+        const loadImg = async (img) => {
+          if (img.dataset.loaded === '1') return;
+          img.dataset.loaded = 'loading';
+          try {
+            const url = await getDecryptedAssetUrl(img.dataset.encAsset);
+            img.src = url;
+            img.dataset.loaded = '1';
+          } catch (_) {
+            img.dataset.loaded = 'err';
+          }
+        };
+
+        imgObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              imgObserver.unobserve(entry.target);
+              loadImg(entry.target);
+            }
+          }
+        }, { rootMargin: '320px 0px' });
+
+        imgs.forEach((img, idx) => {
+          imgObserver.observe(img);
+          img.addEventListener('click', async () => {
+            if (img.dataset.loaded !== '1') await loadImg(img);
+            const list = imgs.map((el) => ({
+              asset: el.dataset.encAsset,
+              caption: el.alt || el.dataset.caption || '',
+            }));
+            openLightbox(list, idx);
+          });
+        });
+      }
+
+      async function openLightbox(items, idx) {
+        lightboxList = items;
+        lightboxIndex = idx;
+        lightboxZoomed = false;
+        lightboxImg.style.transform = 'scale(1)';
+        lbZoomBtn.textContent = '확대 1.8x';
+        lightbox.classList.remove('hidden');
+        await renderLightboxCurrent();
+      }
+
+      async function renderLightboxCurrent() {
+        const item = lightboxList[lightboxIndex];
+        if (!item) return;
+        lightboxCaption.textContent = `${item.caption} (${lightboxIndex + 1} / ${lightboxList.length})`;
+        lbPrevBtn.disabled = lightboxIndex <= 0;
+        lbNextBtn.disabled = lightboxIndex >= lightboxList.length - 1;
+        const url = await getDecryptedAssetUrl(item.asset);
+        lightboxImg.src = url;
+      }
+
+      lbPrevBtn.addEventListener('click', () => {
+        if (lightboxIndex > 0) { lightboxIndex--; renderLightboxCurrent(); }
+      });
+      lbNextBtn.addEventListener('click', () => {
+        if (lightboxIndex < lightboxList.length - 1) { lightboxIndex++; renderLightboxCurrent(); }
+      });
+      lbZoomBtn.addEventListener('click', () => {
+        lightboxZoomed = !lightboxZoomed;
+        lightboxImg.style.transform = lightboxZoomed ? 'scale(1.8)' : 'scale(1)';
+        lbZoomBtn.textContent = lightboxZoomed ? '원본 크기' : '확대 1.8x';
+      });
+      function closeLightbox() { lightbox.classList.add('hidden'); }
+      lbCloseBtn.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxStage') closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (lightbox.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft' && lightboxIndex > 0) { lightboxIndex--; renderLightboxCurrent(); }
+        else if (e.key === 'ArrowRight' && lightboxIndex < lightboxList.length - 1) { lightboxIndex++; renderLightboxCurrent(); }
+      });
+
+      function buildSidebar() {
+        sidebar.innerHTML = '';
+
+        const homeWrap = document.createElement('div');
+        homeWrap.className = 'nav-group';
+        const homeBtn = document.createElement('button');
+        homeBtn.type = 'button';
+        homeBtn.className = 'nav-item' + (activeItemId === 'home' ? ' active' : '');
+        homeBtn.dataset.itemId = 'home';
+        homeBtn.textContent = '🏠 메인 홈 (전체 강의 선택)';
+        homeBtn.addEventListener('click', () => {
+          selectItem('home');
+          toggleSidebar(false);
+        });
+        homeWrap.appendChild(homeBtn);
+        sidebar.appendChild(homeWrap);
+
+        const groups = [
+          { key: 'notes-regular', label: '정규 강의 노트', items: vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'regular') },
+          { key: 'notes-jaryeok', label: '자력수창 강의 노트', items: vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'jaryeok') },
+          { key: 'notes-guerrilla', label: '게릴라 특강 · Q&A 노트', items: vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'guerrilla') },
+          { key: 'notes-beginner', label: '왕초보 기초 강의 노트', items: vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'beginner') },
+          { key: 'notes-coaching', label: '실전 코칭 특강 노트', items: vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'coaching') },
+          { key: 'knowledge', label: '에이전트 지식베이스', items: vaultData.docs.filter((d) => d.section === 'knowledge') },
+          { key: 'slides', label: '화면 도해 갤러리', items: vaultData.galleries || [] },
+        ];
+
+        for (const group of groups) {
+          if (!group.items.length) continue;
+          const wrap = document.createElement('div');
+          wrap.className = 'nav-group';
+          const title = document.createElement('div');
+          title.className = 'nav-group-title';
+          title.textContent = group.label;
+          wrap.appendChild(title);
+
+          for (const item of group.items) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nav-item' + (item.id === activeItemId ? ' active' : '');
+            btn.dataset.itemId = item.id;
+            btn.textContent = item.short_title || item.title;
+            btn.addEventListener('click', () => {
+              selectItem(item.id);
+              toggleSidebar(false);
+            });
+            wrap.appendChild(btn);
+          }
+          sidebar.appendChild(wrap);
+        }
+      }
+
+      function renderHome() {
+        docContainer.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'home-view';
+
+        const regularNotes = vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'regular');
+        const jaryeokNotes = vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'jaryeok');
+        const guerrillaNotes = vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'guerrilla');
+        const beginnerNotes = vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'beginner');
+        const coachingNotes = vaultData.docs.filter((d) => d.section === 'notes' && d.track === 'coaching');
+        const kbs = vaultData.docs.filter((d) => d.section === 'knowledge');
+        const galleries = vaultData.galleries || [];
+        const totalFigures = galleries.reduce((acc, g) => acc + (g.slides ? g.slides.length : 0), 0);
+
+        const hero = document.createElement('section');
+        hero.className = 'home-hero';
+        const h1 = document.createElement('h1');
+        h1.textContent = '쇼츠 · 롱폼 수익화 통합 강의북';
+        const p = document.createElement('p');
+        p.textContent = '트랙별 강의를 선택해 학습하세요. 이해가 어려운 부분은 각 소제목 옆의 시간 구간을 참고해 원본 영상을 바로 찾아볼 수 있습니다.';
+        const stats = document.createElement('div');
+        stats.className = 'home-stats';
+        [
+          `정규 강의 ${regularNotes.length}강`,
+          `자력수창 ${jaryeokNotes.length}강`,
+          ...(guerrillaNotes.length ? [`게릴라 특강 ${guerrillaNotes.length}편`] : []),
+          ...(beginnerNotes.length ? [`왕초보 기초 ${beginnerNotes.length}강`] : []),
+          ...(coachingNotes.length ? [`실전 코칭 ${coachingNotes.length}편`] : []),
+          `지식베이스 ${kbs.length}종`,
+          `화면 도해 ${totalFigures}장`,
+        ].forEach((txt) => {
+          const pill = document.createElement('span');
+          pill.className = 'home-stat-pill';
+          pill.textContent = txt;
+          stats.appendChild(pill);
+        });
+        hero.append(h1, p, stats);
+        wrap.appendChild(hero);
+
+        function appendNoteCurriculumSection(headingText, noteItems, extraBadgeClass) {
+          if (!noteItems.length) return;
+          const secTitle = document.createElement('h2');
+          secTitle.className = 'home-section-title';
+          secTitle.textContent = headingText;
+          wrap.appendChild(secTitle);
+
+          const grid = document.createElement('div');
+          grid.className = 'home-grid';
+          noteItems.forEach((doc) => {
+            const card = document.createElement('div');
+            card.className = 'lecture-card';
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+
+            const top = document.createElement('div');
+            top.className = 'lecture-card-top';
+            const badge = document.createElement('span');
+            badge.className = extraBadgeClass ? `lecture-badge ${extraBadgeClass}` : 'lecture-badge';
+            badge.textContent = doc.badge || '강의';
+            const meta = document.createElement('span');
+            meta.className = 'lecture-meta';
+            meta.textContent = `화면 도해 ${doc.figure_count || 0}장`;
+            top.append(badge, meta);
+
+            const title = document.createElement('div');
+            title.className = 'lecture-card-title';
+            title.textContent = doc.card_title || doc.title;
+
+            const ul = document.createElement('ul');
+            ul.className = 'lecture-topics';
+            (doc.topics || []).forEach((topic) => {
+              const li = document.createElement('li');
+              li.textContent = topic;
+              ul.appendChild(li);
+            });
+
+            const cta = document.createElement('div');
+            cta.className = 'lecture-card-cta';
+            cta.textContent = '강의 노트 열기 →';
+
+            card.append(top, title, ul, cta);
+            card.addEventListener('click', () => selectItem(doc.id));
+            card.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                selectItem(doc.id);
+              }
+            });
+            grid.appendChild(card);
+          });
+          wrap.appendChild(grid);
+        }
+
+        appendNoteCurriculumSection(`정규 강의 커리큘럼 (1강 ~ ${regularNotes.length}강)`, regularNotes, '');
+        appendNoteCurriculumSection(`자력수창 강의 커리큘럼 (1강 ~ ${jaryeokNotes.length}강)`, jaryeokNotes, 'track-jaryeok');
+        appendNoteCurriculumSection(`게릴라 특강 · 실전 Q&A (${guerrillaNotes.length}편)`, guerrillaNotes, 'track-guerrilla');
+        appendNoteCurriculumSection(`왕초보 기초 커리큘럼 (1강 ~ ${beginnerNotes.length}강)`, beginnerNotes, 'track-beginner');
+        appendNoteCurriculumSection(`실전 코칭 특강 (${coachingNotes.length}편)`, coachingNotes, 'track-coaching');
+
+        if (kbs.length) {
+          const kbTitle = document.createElement('h2');
+          kbTitle.className = 'home-section-title';
+          kbTitle.textContent = 'AI 에이전트 지식베이스 & 플레이북';
+          wrap.appendChild(kbTitle);
+
+          const kbGrid = document.createElement('div');
+          kbGrid.className = 'kb-grid';
+          kbs.forEach((doc) => {
+            const card = document.createElement('div');
+            card.className = 'kb-card';
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+
+            const badge = document.createElement('span');
+            badge.className = 'lecture-badge kb';
+            badge.textContent = doc.badge || 'KB';
+
+            const title = document.createElement('div');
+            title.className = 'kb-card-title';
+            title.textContent = doc.card_title || doc.title;
+
+            const topics = document.createElement('div');
+            topics.className = 'kb-card-topics';
+            topics.textContent = (doc.topics || []).slice(0, 3).join(' · ');
+
+            card.append(badge, title, topics);
+            card.addEventListener('click', () => selectItem(doc.id));
+            card.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                selectItem(doc.id);
+              }
+            });
+            kbGrid.appendChild(card);
+          });
+          wrap.appendChild(kbGrid);
+        }
+
+        if (galleries.length) {
+          const galTitle = document.createElement('h2');
+          galTitle.className = 'home-section-title';
+          galTitle.textContent = '강의별 화면 도해 갤러리';
+          wrap.appendChild(galTitle);
+
+          const galGrid = document.createElement('div');
+          galGrid.className = 'kb-grid';
+          galleries.forEach((gal) => {
+            const card = document.createElement('div');
+            card.className = 'kb-card';
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+
+            const badge = document.createElement('span');
+            badge.className = 'lecture-badge kb';
+            badge.textContent = `도해 ${gal.slides ? gal.slides.length : 0}장`;
+
+            const title = document.createElement('div');
+            title.className = 'kb-card-title';
+            title.textContent = gal.title;
+
+            card.append(badge, title);
+            card.addEventListener('click', () => selectItem(gal.id));
+            card.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                selectItem(gal.id);
+              }
+            });
+            galGrid.appendChild(card);
+          });
+          wrap.appendChild(galGrid);
+        }
+
+        docContainer.appendChild(wrap);
+      }
+
+      function buildNavFooter(itemId, sectionType) {
+        let list;
+        if (sectionType === 'gallery') {
+          const allGals = vaultData.galleries || [];
+          const curGal = allGals.find((g) => g.id === itemId);
+          list = curGal && curGal.track
+            ? allGals.filter((g) => g.track === curGal.track)
+            : allGals;
+        } else if (sectionType === 'notes') {
+          const allNotes = vaultData.docs.filter((d) => d.section === 'notes');
+          const curDoc = allNotes.find((d) => d.id === itemId);
+          list = curDoc && curDoc.track
+            ? allNotes.filter((d) => d.track === curDoc.track)
+            : allNotes;
+        } else {
+          list = vaultData.docs.filter((d) => d.section === sectionType);
+        }
+        const idx = list.findIndex((item) => item.id === itemId);
+        const prev = idx > 0 ? list[idx - 1] : null;
+        const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+
+        const footer = document.createElement('nav');
+        footer.className = 'doc-nav-footer';
+
+        if (prev) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'doc-nav-btn';
+          const lbl = document.createElement('span');
+          lbl.className = 'doc-nav-label';
+          lbl.textContent = sectionType === 'notes' ? `← 이전 강의 (${prev.badge || '이전'})` : '← 이전 문서';
+          const sub = document.createElement('span');
+          sub.className = 'doc-nav-sub';
+          sub.textContent = prev.card_title || prev.short_title || prev.title;
+          btn.append(lbl, sub);
+          btn.addEventListener('click', () => selectItem(prev.id));
+          footer.appendChild(btn);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'doc-nav-btn placeholder';
+          footer.appendChild(ph);
+        }
+
+        const homeBtn = document.createElement('button');
+        homeBtn.type = 'button';
+        homeBtn.className = 'doc-nav-btn home-center';
+        const homeLbl = document.createElement('span');
+        homeLbl.className = 'doc-nav-label';
+        homeLbl.textContent = '🏠 메인 홈';
+        const homeSub = document.createElement('span');
+        homeSub.className = 'doc-nav-sub';
+        homeSub.textContent = '전체 커리큘럼 보기';
+        homeBtn.append(homeLbl, homeSub);
+        homeBtn.addEventListener('click', () => selectItem('home'));
+        footer.appendChild(homeBtn);
+
+        if (next) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'doc-nav-btn next-right';
+          const lbl = document.createElement('span');
+          lbl.className = 'doc-nav-label';
+          lbl.textContent = sectionType === 'notes' ? `다음 강의 (${next.badge || '다음'}) →` : '다음 문서 →';
+          const sub = document.createElement('span');
+          sub.className = 'doc-nav-sub';
+          sub.textContent = next.card_title || next.short_title || next.title;
+          btn.append(lbl, sub);
+          btn.addEventListener('click', () => selectItem(next.id));
+          footer.appendChild(btn);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'doc-nav-btn placeholder';
+          footer.appendChild(ph);
+        }
+
+        return footer;
+      }
+
+      function renderDocument(doc) {
+        docContainer.innerHTML = '';
+        const body = document.createElement('div');
+        body.className = 'doc-body';
+        body.innerHTML = doc.html;
+
+        // Add subtle captions under images
+        body.querySelectorAll('img.enc-img').forEach((img) => {
+          if (img.alt) {
+            const cap = document.createElement('div');
+            cap.className = 'img-caption';
+            cap.textContent = img.alt;
+            img.insertAdjacentElement('afterend', cap);
+          }
+        });
+
+        // Build TOC from h2/h3 headings
+        const headings = Array.from(body.querySelectorAll('h2, h3'));
+        if (headings.length >= 2) {
+          const toc = document.createElement('nav');
+          toc.className = 'doc-toc';
+          const tocTitle = document.createElement('div');
+          tocTitle.className = 'doc-toc-title';
+          tocTitle.textContent = '문서 목차';
+          toc.appendChild(tocTitle);
+          const ul = document.createElement('ul');
+
+          headings.forEach((h, i) => {
+            if (!h.id) h.id = 'sec-' + i;
+            const li = document.createElement('li');
+            li.className = h.tagName === 'H3' ? 'toc-h3' : 'toc-h2';
+            const a = document.createElement('a');
+            a.href = '#' + h.id;
+            const clone = h.cloneNode(true);
+            clone.querySelectorAll('.heading-time').forEach((el) => el.remove());
+            a.textContent = clone.textContent.trim();
+            a.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              const y = h.getBoundingClientRect().top + window.scrollY - 70;
+              window.scrollTo({ top: y, behavior: 'smooth' });
+            });
+            li.appendChild(a);
+            ul.appendChild(li);
+          });
+          toc.appendChild(ul);
+          const firstH1 = body.querySelector('h1');
+          if (firstH1) firstH1.insertAdjacentElement('afterend', toc);
+          else body.prepend(toc);
+        }
+
+        // Bind internal doc links
+        body.querySelectorAll('a[data-doc-id]').forEach((a) => {
+          a.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            selectItem(a.dataset.docId);
+          });
+        });
+
+        // Bind encrypted slide-link anchors
+        body.querySelectorAll('a[data-enc-asset]').forEach((a) => {
+          a.addEventListener('click', async (ev) => {
+            ev.preventDefault();
+            openLightbox([{ asset: a.dataset.encAsset, caption: a.textContent }], 0);
+          });
+        });
+
+        docContainer.appendChild(body);
+        docContainer.appendChild(buildNavFooter(doc.id, doc.section));
+        setupImageObserver(docContainer);
+      }
+
+      function renderGallery(gallery) {
+        docContainer.innerHTML = '';
+        const body = document.createElement('div');
+        body.className = 'doc-body';
+
+        const h1 = document.createElement('h1');
+        h1.textContent = gallery.title + ' — 화면 도해 갤러리';
+        body.appendChild(h1);
+
+        if (gallery.overviews && gallery.overviews.length) {
+          const oh = document.createElement('h2');
+          oh.className = 'gallery-section-title';
+          oh.textContent = '한눈에 보기 (요약 시트)';
+          body.appendChild(oh);
+
+          const grid = document.createElement('div');
+          grid.className = 'gallery-grid';
+          gallery.overviews.forEach((ov) => {
+            const card = document.createElement('div');
+            card.className = 'gallery-card';
+            const img = document.createElement('img');
+            img.className = 'enc-img';
+            img.dataset.encAsset = ov.asset;
+            img.alt = ov.label;
+            const meta = document.createElement('div');
+            meta.className = 'gallery-card-meta';
+            meta.textContent = ov.label;
+            card.append(img, meta);
+            grid.appendChild(card);
+          });
+          body.appendChild(grid);
+        }
+
+        const sh = document.createElement('h2');
+        sh.className = 'gallery-section-title';
+        sh.textContent = `전체 화면 도해 (${gallery.slides.length}장 · 클릭 시 확대)`;
+        body.appendChild(sh);
+
+        const sgrid = document.createElement('div');
+        sgrid.className = 'gallery-grid';
+        gallery.slides.forEach((sl) => {
+          const card = document.createElement('div');
+          card.className = 'gallery-card';
+          const img = document.createElement('img');
+          img.className = 'enc-img';
+          img.dataset.encAsset = sl.asset;
+          const label = `#${String(sl.index).padStart(2, '0')} · ${sl.caption || sl.filename || ''}`;
+          img.alt = label;
+          const meta = document.createElement('div');
+          meta.className = 'gallery-card-meta';
+          meta.textContent = label;
+          card.append(img, meta);
+          sgrid.appendChild(card);
+        });
+        body.appendChild(sgrid);
+
+        docContainer.appendChild(body);
+        docContainer.appendChild(buildNavFooter(gallery.id, 'gallery'));
+        setupImageObserver(docContainer);
+      }
+
+      function selectItem(itemId) {
+        activeItemId = itemId;
+        sidebar.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.itemId === itemId);
+        });
+        if (itemId === 'home') {
+          renderHome();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          return;
+        }
+        const doc = vaultData.docs.find((d) => d.id === itemId);
+        if (doc) {
+          renderDocument(doc);
+        } else {
+          const gal = (vaultData.galleries || []).find((g) => g.id === itemId);
+          if (gal) renderGallery(gal);
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function runSearch() {
+        const q = searchInput.value.trim();
+        searchClearBtn.classList.toggle('hidden', !q);
+        if (!q || q.length < 1) {
+          searchPanel.classList.add('hidden');
+          searchPanel.innerHTML = '';
+          return;
+        }
+        const ql = q.toLowerCase();
+        const hits = [];
+        for (const doc of vaultData.docs) {
+          const titleIdx = doc.title.toLowerCase().indexOf(ql);
+          const bodyIdx = doc.plain_text.toLowerCase().indexOf(ql);
+          if (titleIdx === -1 && bodyIdx === -1) continue;
+          let snippet = '';
+          if (bodyIdx !== -1) {
+            const start = Math.max(0, bodyIdx - 45);
+            const end = Math.min(doc.plain_text.length, bodyIdx + q.length + 75);
+            snippet = (start > 0 ? '...' : '') + doc.plain_text.slice(start, end) + (end < doc.plain_text.length ? '...' : '');
+          } else {
+            snippet = doc.plain_text.slice(0, 110) + '...';
+          }
+          hits.push({ id: doc.id, title: doc.title, section: doc.section_label, snippet });
+        }
+
+        searchPanel.classList.remove('hidden');
+        searchPanel.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'search-panel-head';
+        head.innerHTML = `<span>검색 결과: <strong>${hits.length}</strong>건</span>`;
+        const closeSearch = document.createElement('button');
+        closeSearch.className = 'icon-btn';
+        closeSearch.type = 'button';
+        closeSearch.textContent = '닫기';
+        closeSearch.addEventListener('click', () => {
+          searchInput.value = '';
+          runSearch();
+        });
+        head.appendChild(closeSearch);
+        searchPanel.appendChild(head);
+
+        if (!hits.length) {
+          const empty = document.createElement('div');
+          empty.style.fontSize = '13.5px';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = '일치하는 내용이 없습니다.';
+          searchPanel.appendChild(empty);
+          return;
+        }
+
+        const safeRe = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        for (const hit of hits.slice(0, 20)) {
+          const card = document.createElement('div');
+          card.className = 'search-hit';
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'search-hit-title';
+          titleDiv.textContent = `[${hit.section}] ${hit.title}`;
+          const snipDiv = document.createElement('div');
+          snipDiv.className = 'search-hit-snippet';
+          snipDiv.innerHTML = escapeHtml(hit.snippet).replace(safeRe, '<mark>$1</mark>');
+          card.append(titleDiv, snipDiv);
+          card.addEventListener('click', () => {
+            selectItem(hit.id);
+            searchPanel.classList.add('hidden');
+          });
+          searchPanel.appendChild(card);
+        }
+      }
+
+      searchInput.addEventListener('input', runSearch);
+      searchClearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        runSearch();
+      });
+
+      function enterReader() {
+        unlockView.classList.add('hidden');
+        readerView.classList.remove('hidden');
+        activeItemId = 'home';
+        buildSidebar();
+        selectItem('home');
+      }
+
+      initMeta();
+    })();
+  </script>
+</body>
+</html>
